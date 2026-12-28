@@ -40,9 +40,11 @@ Do the labs in order. Each lab's folder starts with the solutions of the labs be
 
 ## Set up
 
-You need Node 22.18 or later, and Docker running.
+You need Git, Node 22.18 or later, and Docker running. Download the labs and check your machine:
 
 ```bash
+git clone https://github.com/AiFirstDevelopment/mcp-authorization-labs.git
+cd mcp-authorization-labs
 npm run check
 ```
 
