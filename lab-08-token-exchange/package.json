@@ -1,0 +1,16 @@
+{
+  "name": "mcp-auth-lab-08",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.ts",
+    "prestart": "npm run -s seed",
+    "start": "node --watch-path=./src --disable-warning=ExperimentalWarning src/http.ts",
+    "attack": "node --disable-warning=ExperimentalWarning scripts/attack.ts",
+    "signin": "node --disable-warning=ExperimentalWarning scripts/signin.ts",
+    "deposits": "node --disable-warning=ExperimentalWarning services/deposits.ts",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}

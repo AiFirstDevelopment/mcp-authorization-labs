@@ -1,0 +1,23 @@
+# Solution for lab 6
+
+In `src/booking-state.ts`:
+
+```diff
+@@ -14,6 +14,6 @@
+     key,
+     ttlSeconds: 300,
+-    // TODO
+-    bind: (ctx: ServerContext) => ctx.mcpReq.method,
++    // The method and the signed-in user: a form opened by one user is refused from any other.
++    bind: (ctx: ServerContext) => `${ctx.mcpReq.method}\0${String(ctx.http?.authInfo?.extra?.sub ?? '')}`,
+   })
+ }
+```
+
+The SDK computes a message authentication code of the string that `bind` returns, and stores the code inside `requestState` [\[1\]](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts). When sam sends rider's `requestState`, `bind` returns the method joined with sam's ID, the two codes differ, and the SDK refuses the request before `book_bike` runs.
+
+The refused request leaves the form usable, so rider can still finish the form.
+
+## Sources
+
+1. [MCP TypeScript SDK, @modelcontextprotocol/server 2.5.0, type declarations](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts)
