@@ -20,7 +20,7 @@ In `src/server.ts`:
      outputSchema: z.object({ booking_id: z.number(), bike_id: z.string(), day: z.string(), name: z.string(), height_cm: z.number() }),
      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 -    // TODO
-+    // A token without both scopes gets 403 insufficient_scope, and the challenge names both.
++    // An access token without both scopes gets 403 insufficient_scope, and the challenge names both.
 +    scopeChallenge: requireScopes(READ, WRITE),
    }, async (args, ctx) => {
      const { bike_id, day, name } = args

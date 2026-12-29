@@ -3,7 +3,7 @@
 In `client/oauth.ts`:
 
 ```diff
-@@ -39,7 +39,12 @@
+@@ -41,7 +41,12 @@
  }
  
 -// Reads the redirect and returns the authorization code.

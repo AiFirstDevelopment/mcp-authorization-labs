@@ -11,7 +11,7 @@ test('refuses to book with bookings:read alone', async () => {
   expect(r.challenge).toContain('error="insufficient_scope"')
 })
 test('names both scopes in the challenge', async () => {
-  expect((await makeCall()('tools/call', SAMS_BIKE, await token())).challenge).toContain(`scope="${BOTH}"`)
+  expect((await makeCall()('tools/call', SAMS_BIKE, await token())).challenge?.match(/scope="([^"]*)"/)?.[1].split(' ').sort()).toEqual(BOTH.split(' '))
 })
 test('writes nothing when it refuses', async () => {
   const shop = memoryShop()

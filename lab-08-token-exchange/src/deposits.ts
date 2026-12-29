@@ -1,5 +1,5 @@
-// The shop's client for the deposits service, a separate API with its own audience. It accepts only a token
-// that was issued for the deposits service.
+// The shop's client for the deposits service, a separate API with its own audience. It accepts only an access
+// token that was issued for the deposits service.
 import { ISSUER } from './auth.ts'
 
 export const DEPOSITS_URL = 'http://localhost:8001/deposits'

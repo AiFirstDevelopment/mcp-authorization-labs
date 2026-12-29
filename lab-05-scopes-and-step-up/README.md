@@ -13,7 +13,7 @@ A client asks for scopes at sign-in, and the authorization server decides which 
 
 An MCP client should ask only for the scopes the client needs [\[2\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#scope-selection-strategy). A client that shows the bookings asks for `bookings:read`. When the user decides to book, the client also needs `bookings:write`.
 
-The server tells the client when to ask for more scopes. When an access token lacks a scope, the server answers with status 403 and a `WWW-Authenticate` header that contains `error="insufficient_scope"` and the scopes the operation needs [\[3\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors). The client then asks the user to approve an access token with the added scopes and sends the request again. The MCP specification calls this sequence the **step-up authorization flow** [\[4\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#step-up-authorization-flow).
+The server tells the client when to ask for more scopes. When the access token is valid, but its scopes are insufficient for the request, the server answers with HTTP status 403 [\[3\]](https://www.rfc-editor.org/rfc/rfc6750#section-3.1) and a `WWW-Authenticate` header that contains `error="insufficient_scope"` and the scopes the operation needs [\[4\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors). The client then asks the authorization server for an access token with the added scopes and sends the request again. The MCP specification calls this sequence the **step-up authorization flow** [\[5\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#step-up-authorization-flow).
 
 ```mermaid
 sequenceDiagram
@@ -22,13 +22,13 @@ sequenceDiagram
     participant K as Keycloak
     C->>S: book_bike, scope bookings:read
     S-->>C: 403 insufficient_scope, scope = both scopes
-    C->>K: The user approves both scopes
+    C->>K: Authorization request, both scopes
     K-->>C: New access token
     C->>S: book_bike, both scopes
     S-->>C: The booking form
 ```
 
-The 403 should name every scope the operation needs in one response, so the user approves once [\[3\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors).
+The 403 should name every scope the operation needs in one response, so that the client sends one authorization request [\[4\]](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors).
 
 ## See the problem
 
@@ -66,9 +66,9 @@ Change the shop so that these rules hold:
 
 Run the attack again.
 
-- `BROKEN` means that the read-only access token still made a booking. Run `npm run seed` before the next attack.
-- `NOT YET` means that the 403 does not name both scopes, or that the shop refuses an access token with both scopes. The last line says which. Compare the scope names with the table above.
-- `FIXED` means that the shop answers 403 to the read-only access token, that the 403 names both scopes, and that an access token with both scopes opens the booking form.
+- `BROKEN` means that the access token with only `bookings:read` still made a booking. Run `npm run seed` before the next attack.
+- `NOT YET` means that the shop makes no booking for the access token with only `bookings:read` and breaks another rule: the answer is not a 403, the 403 does not name both scopes, or the shop refuses an access token with both scopes. The last line says which. Compare the scope names with the table above.
+- `FIXED` means that the shop answers 403 to the access token with only `bookings:read`, that the 403 names both scopes, and that an access token with both scopes opens the booking form.
 
 Then run the tests and the type check:
 
@@ -83,5 +83,6 @@ At the start, 2 of the 5 tests fail. One of the passing tests checks that `check
 
 1. [RFC 6749, OAuth 2.0, section 3.3: Access Token Scope](https://www.rfc-editor.org/rfc/rfc6749#section-3.3)
 2. [MCP specification 2026-07-28, Authorization: Scope Selection Strategy](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#scope-selection-strategy)
-3. [MCP specification 2026-07-28, Authorization: Runtime Insufficient Scope Errors](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors)
-4. [MCP specification 2026-07-28, Authorization: Step-Up Authorization Flow](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#step-up-authorization-flow)
+3. [RFC 6750, Bearer Token Usage, section 3.1: Error Codes](https://www.rfc-editor.org/rfc/rfc6750#section-3.1)
+4. [MCP specification 2026-07-28, Authorization: Runtime Insufficient Scope Errors](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#runtime-insufficient-scope-errors)
+5. [MCP specification 2026-07-28, Authorization: Step-Up Authorization Flow](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#step-up-authorization-flow)

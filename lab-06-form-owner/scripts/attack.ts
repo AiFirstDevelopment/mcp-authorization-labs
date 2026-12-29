@@ -1,4 +1,4 @@
-// The attack: rider opens a booking form, and sam sends it back with sam's own token.
+// The attack: the rider opens a booking form, and Sam sends it back with Sam's own access token.
 import { SHOP, tokenFor } from '../../shared/keycloak.ts'
 import { callShop } from '../../shared/shop.ts'
 

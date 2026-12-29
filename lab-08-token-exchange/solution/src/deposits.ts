@@ -1,5 +1,5 @@
 // The shop's client for the deposits service, a separate API with its own audience. The shop never sends the
-// user's token there. It exchanges that token at Keycloak (RFC 8693) for one issued for the deposits service.
+// user's access token there. It exchanges that access token at Keycloak (RFC 8693) for one issued for the deposits service.
 import { ISSUER } from './auth.ts'
 
 export const DEPOSITS_URL = 'http://localhost:8001/deposits'

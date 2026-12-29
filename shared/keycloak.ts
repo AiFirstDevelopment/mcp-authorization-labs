@@ -62,15 +62,15 @@ async function createUsers() {
   console.log(`Keycloak: the users ${USERS.join(' and ')} are ready; their password is KEYCLOAK_TEST_PASSWORD in .env`)
 }
 
-// An access token for one user, issued for one resource. It uses the password grant of a client that exists
-// only for the labs, so an attack needs no browser. OAuth 2.1 leaves the password grant out; lab 2 signs in properly.
+// An access token for one user, issued for one resource. It uses the resource owner password credentials grant
+// of a client that exists only for the labs, so an attack needs no browser. OAuth 2.1 leaves that grant out; lab 2 signs in properly.
 export async function tokenFor(resource = SHOP, scope = 'bookings:read', user: User = 'rider'): Promise<string> {
   const res = await fetch(`${ISSUER}/protocol/openid-connect/token`, {
     method: 'POST',
     body: new URLSearchParams({ grant_type: 'password', client_id: 'bikeshop-test', username: user, password: readEnv().KEYCLOAK_TEST_PASSWORD ?? '', scope, resource }),
   }).catch(() => undefined)
   if (!res?.ok) {
-    console.error(`No token from Keycloak${res ? `: ${res.status} ${await res.text()}` : ''}. Run "npm run keycloak:up" and try again.`)
+    console.error(`No access token from Keycloak${res ? `: ${res.status} ${await res.text()}` : ''}. Run "npm run keycloak:up" and try again.`)
     process.exit(2)
   }
   return (await res.json()).access_token

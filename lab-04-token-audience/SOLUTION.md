@@ -20,7 +20,7 @@ In `src/auth.ts`:
 @@ -24,4 +24,6 @@
            scopes: String(payload.scope ?? '').split(' ').filter(Boolean),
            expiresAt: payload.exp,
-+          // The audience must be this server's URL, compared whole. The gate refuses a token with no resource.
++          // The audience must be this server's URL, compared whole. The gate refuses an access token with no resource.
 +          resource: audience.includes(auth.resource.href) ? auth.resource : undefined,
            extra: { sub: payload.sub },
          }
@@ -34,9 +34,9 @@ In `src/auth.ts`:
 
 `audience.includes(...)` compares whole strings, so a URL that only begins with the shop's URL fails the comparison.
 
-When the list lacks the shop's URL, the verifier leaves `resource` undefined. `requireBearerAuth` refuses an access token whose `resource` is undefined, because `expectedResource` is set [\[1\]](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts).
+When the list lacks the shop's URL, `jwtVerifier` leaves `resource` undefined. `requireBearerAuth` refuses an access token whose `resource` is undefined, because `expectedResource` is set [\[1\]](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts).
 
-`jwtVerify` also accepts an `audience` option, which makes the same comparison in one step [\[2\]](https://unpkg.com/jose@6.3.1/dist/types/types.d.ts). The solution uses `expectedResource`. With that option set, `requireBearerAuth` refuses every access token whose `resource` is undefined. A later change that removes the audience check from the verifier therefore makes the shop refuse every request.
+`jwtVerify` also accepts an `audience` option, which makes the same comparison in one step [\[2\]](https://unpkg.com/jose@6.3.1/dist/types/types.d.ts). The solution uses `expectedResource`. With that option set, `requireBearerAuth` refuses every access token whose `resource` is undefined. A later change that removes the audience check from `jwtVerifier` therefore makes the shop refuse every request.
 
 ## Sources
 

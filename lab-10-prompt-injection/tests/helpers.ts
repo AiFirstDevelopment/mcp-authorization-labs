@@ -1,4 +1,4 @@
-// Tokens signed here with a key made for the test, and the shop called in memory: no Keycloak, no network.
+// Access tokens signed here with a key made for the test, and the shop called in memory: no Keycloak, no network.
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { mcpRequest, readReply, type Reply } from '../../shared/shop.ts'
 import type { Auth } from '../src/auth.ts'
@@ -28,7 +28,7 @@ export type Claims = { iss?: string; aud?: string | string[]; sub?: string; scop
 export async function token(claims: Claims = {}, signer: 'keycloak' | 'attacker' = 'keycloak'): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const all = { iss: ISSUER, aud: SHOP_URL, sub: 'rider', azp: 'test', scope: 'bookings:read', exp: now + 300, ...claims }
-  const jwt = new SignJWT(Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined))).setProtectedHeader({ alg: 'RS256', kid: 'test' }).setIssuedAt(now)
+  const jwt = new SignJWT(Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined))).setProtectedHeader({ alg: 'RS256', typ: 'JWT', kid: 'test' }).setIssuedAt(now)
   return jwt.sign(signer === 'keycloak' ? real.privateKey : forged.privateKey)
 }
 

@@ -1,8 +1,8 @@
 // The requestState of book_bike's form. It comes back from the client, so the server treats it as
-// attacker-controlled: the SDK's codec signs it with an HMAC, binds it to the method and expires it
+// attacker-controlled: the SDK's codec protects it with an HMAC, binds it to the method and expires it
 // after five minutes; the payload binds it to a digest of the call's arguments; and a nonce, kept
-// in the database once used, makes it good for one booking. The codec signs but does not encrypt:
-// the client can read the payload, so it holds nothing secret.
+// in the database once used, makes it good for one booking. The codec protects the state's
+// integrity but does not encrypt it: the client can read the payload, so it holds nothing secret.
 import { createRequestStateCodec, type ServerContext } from '@modelcontextprotocol/server'
 import { createHash, randomBytes } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'

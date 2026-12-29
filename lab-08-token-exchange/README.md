@@ -52,7 +52,7 @@ In a third terminal, run the attack:
 npm run attack
 ```
 
-The script asks the shop for the deposits of rider and of sam. Read the second terminal: the deposits service prints 401 for each request, with the reason. The user's access token reached a service that the user never signed in to.
+The script asks the shop for the deposits of the rider and of Sam. Read the second terminal: the deposits service prints 401 for each request, with the reason. The user's access token reached a service that the user never gave access to.
 
 ## Your task
 
@@ -62,7 +62,7 @@ Change `src/deposits.ts` so that these rules hold:
 2. When Keycloak refuses, `exchangeToken` throws an error that includes the status and the body of Keycloak's answer, and the shop sends the deposits service nothing.
 3. The deposits service never receives the user's access token.
 
-The shop's ID at Keycloak is `SHOP_CLIENT_ID`, and the deposits service's name is `DEPOSITS_URL`. `npm start` loads the shop's client secret from the `.env` file in the repository's top folder into `process.env.SHOP_CLIENT_SECRET`. Send the ID and the client secret as parameters of the form.
+The shop's client ID at Keycloak is `SHOP_CLIENT_ID`, and the deposits service's name is `DEPOSITS_URL`. `npm start` loads the shop's client secret from the `.env` file in the repository's top folder into `process.env.SHOP_CLIENT_SECRET`. Send the client ID and the client secret as parameters in the request body.
 
 Use the functions' `send` argument in place of `fetch`. The tests pass their own `send` to read each request.
 
@@ -71,8 +71,10 @@ Use the functions' `send` argument in place of `fetch`. The tests pass their own
 Run the attack again.
 
 - `BROKEN` with 401 in the second terminal means that the deposits service received an access token for another service.
+- `BROKEN` with 200 in the second terminal means that the shop still sends the user's access token to the deposits service. If you changed `services/deposits.ts`, undo that change and restart the deposits service.
 - `BROKEN` with nothing new in the second terminal means that Keycloak refused the exchange. The attack prints the error you threw. Compare your request with the example in Keycloak's documentation.
-- `FIXED` means that rider sees 1 deposit and sam sees 2.
+- `NOT YET` means that the shop gets an access token for the deposits service and does not return the right deposits. Check rule 1, and check that `depositsOf` returns the list that the deposits service sends.
+- `FIXED` means that the rider sees 1 deposit and Sam sees 2.
 
 Then run the tests and the type check:
 

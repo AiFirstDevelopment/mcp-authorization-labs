@@ -4,9 +4,9 @@ In `src/auth.ts`:
 
 ```diff
 @@ -44,10 +44,23 @@
- // Puts sign-in in front of the MCP endpoint.
+ // Requires an access token for the MCP endpoint.
  export function withAuth(app: App, auth: Auth) {
--  // TODO 1: refuse a request to auth.resource.pathname that has no valid token.
+-  // TODO 1: refuse a request to auth.resource.pathname that has no valid access token.
 -  // TODO 2: make the 401 name the address of the protected resource metadata.
 -  // TODO 3: publish that document.
 +  const metadata = {
@@ -35,12 +35,12 @@ In `src/auth.ts`:
 
 `withAuth` handles a request in this order:
 
-1. `oauthMetadataResponse` answers a request for the metadata document. A client has no access token yet when the client asks for the document, so this step comes first.
+1. `oauthMetadataResponse` answers a request for the protected resource metadata document. A client has no access token yet when the client asks for the document, so this step comes first.
 2. A request to any path other than `/mcp` goes to the shop, which answers 404.
 3. `gate` checks a request to `/mcp`. When `gate` returns a `Response`, that response is the 401 or 403, and `withAuth` returns the response unchanged.
 4. When `gate` accepts the access token, `gate` returns an `AuthInfo` object, and `withAuth` passes the object to the shop.
 
-An access token without the scope `bookings:read` gets 403 instead of 401: the client is signed in and lacks a scope [\[1\]](https://www.rfc-editor.org/rfc/rfc6750#section-3.1).
+An access token without the scope `bookings:read` gets 403 instead of 401: the access token is valid and lacks a scope [\[1\]](https://www.rfc-editor.org/rfc/rfc6750#section-3.1).
 
 ## Sources
 

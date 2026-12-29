@@ -1,6 +1,6 @@
 # Lab 3: Token signature
 
-The shop refuses a request with no access token. In this lab you write an access token yourself, and the shop accepts your forgery. Then you make the shop check who signed the access token.
+The shop refuses a request with no `Authorization` header. In this lab you write an access token yourself, and the shop accepts your forgery. Then you make the shop check who signed the access token.
 
 ## The idea
 
@@ -20,7 +20,7 @@ A forger cannot produce the signature. Keycloak signs each access token with a *
 flowchart LR
     K[Keycloak] -- signs with the private key --> T[Access token]
     K -- publishes --> P[Public key]
-    T --> V{Shop: does the signature match?}
+    T --> V{Shop: does a public key verify the signature?}
     P --> V
     V -- yes --> A[Answer the request]
     V -- no --> R[401]
@@ -52,7 +52,7 @@ Open `src/auth.ts` and follow the access token through `jwtVerifier`. Find out w
 
 Change `jwtVerifier` so that the shop accepts an access token only when all three statements are true:
 
-1. The signature matches one of Keycloak's public keys, which `auth.keys` finds.
+1. One of Keycloak's public keys, which `auth.keys` finds, verifies the signature.
 2. The `iss` claim is `auth.issuer`.
 3. The access token has not expired.
 

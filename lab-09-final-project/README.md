@@ -14,7 +14,7 @@ A user can book a bike and cannot cancel the booking. In this lab you add `cance
 
 ## What you have
 
-- Each booking has an `owner` column, which holds the `sub` claim of the user who booked. `book` in `src/shop.ts` writes the column.
+- Each booking has an `owner` column, which holds the `sub` claim of the access token on the request that made the booking. `book` in `src/shop.ts` writes the column.
 - Keycloak already grants the scope `bookings:cancel` to a client that asks.
 - `book_bike` in `src/server.ts` is a complete example of a tool with scopes, annotations and an error message.
 
@@ -32,7 +32,7 @@ In a second terminal, run the attack:
 npm run attack
 ```
 
-The script books a bike as rider, then tries four cancellations: one without the scope, one by sam, one of a booking that does not exist, and one by rider. The shop has no `cancel_booking` tool yet, so all four fail and the last line says `NOT YET`.
+The script books a bike as the rider, then tries four cancellations: one without the scope, one by Sam, one of a booking that does not exist, and one by the rider. The shop has no `cancel_booking` tool yet, so all four fail and the last line says `NOT YET`.
 
 ## Your task
 
@@ -62,7 +62,7 @@ At the start, all 6 tests fail.
 
 | Question | Checked in | Lab |
 | --- | --- | --- |
-| Does the request carry an access token? | `requireBearerAuth` | 1 |
+| Does the `Authorization` header have an access token? | `requireBearerAuth` | 1 |
 | Did Keycloak sign the access token? | `jwtVerify` | 3 |
 | Was the access token issued for the shop? | `expectedResource` | 4 |
 | Does the access token allow this tool? | `requireScopes` | 5 |

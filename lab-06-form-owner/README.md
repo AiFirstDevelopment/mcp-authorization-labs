@@ -4,7 +4,7 @@ Booking a bike takes two requests from the client. The first receives a form tha
 
 ## The idea
 
-An MCP server can ask the user a question in the middle of a tool call. The request for the user's input is an **elicitation** [\[1\]](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation). `book_bike` asks for the customer's height and agreement to a deposit:
+An MCP server can ask the user a question in the middle of a tool call. MCP calls this **elicitation** [\[1\]](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation). `book_bike` asks for the customer's height and agreement to a deposit:
 
 1. The client calls `book_bike`. The shop answers with a form and a string named `requestState`.
 2. The user fills in the form. The client calls `book_bike` again with the answers and the same `requestState`.
@@ -22,13 +22,13 @@ A client can change or copy any string the client holds, so an MCP server must t
 
 ```mermaid
 sequenceDiagram
-    participant R as rider
+    participant R as The rider
     participant S as Bike shop
-    participant M as sam
+    participant M as Sam
     R->>S: book_bike M-3
     S-->>R: Form and requestState
-    Note over R,M: sam copies rider's requestState
-    M->>S: book_bike M-3, rider's requestState
+    Note over R,M: Sam copies the rider's requestState
+    M->>S: book_bike M-3, the rider's requestState
     S-->>M: Refused when you finish this lab
 ```
 
@@ -46,11 +46,11 @@ In a second terminal, run the attack:
 npm run attack
 ```
 
-The script opens a form as rider, then sends the form back with sam's access token. Both access tokens are genuine and have both scopes, so every check from labs 1 to 5 passes. The shop accepts sam's request and makes the booking.
+The script opens a form as the rider, then sends the form back with Sam's access token in the `Authorization` header. Both access tokens are genuine and have both scopes, so every check from labs 1 to 5 passes. The shop accepts Sam's request and makes the booking.
 
 ## Find the cause
 
-Open `src/booking-state.ts` and read `makeStateCodec`. Find out what the shop compares when a `requestState` returns, and why the comparison gives the same answer for rider and for sam.
+Open `src/booking-state.ts` and read `makeStateCodec`. Find out what the shop compares when a `requestState` returns, and why the comparison gives the same answer for the rider and for Sam.
 
 ## Your task
 
@@ -71,9 +71,9 @@ npm run seed
 npm run attack
 ```
 
-- `BROKEN` means that sam still finished rider's form.
-- `NOT YET` means that the shop refuses rider too. Your code compares a value that differs between rider's own two requests.
-- `FIXED` means that the shop refuses sam and accepts rider.
+- `BROKEN` means that Sam still finished the rider's form.
+- `NOT YET` means that the shop refuses the rider too. Your code compares a value that differs between the rider's own two requests.
+- `FIXED` means that the shop refuses Sam and accepts the rider.
 
 Then run the tests and the type check:
 
