@@ -14,7 +14,7 @@ import { onlyReviewed, reviewedHashes } from './reviewed.ts'
 import { book, bookingsOn, cancelBooking, closedReason, findBike, freeBikes, isBooked } from './shop.ts'
 
 // reportDelayMs makes availability_report slow on purpose (a second a day), so it has progress to send.
-// stateKey signs book_bike's requestState; one key for the whole process, from STATE_KEY or random.
+// stateKey is the secret key for the message authentication code of book_bike's requestState: from STATE_KEY or random.
 // reviewed holds the hashes of the handbook paragraphs that a person approved, from docs/reviewed.json.
 export type Shop = { db: DatabaseSync; handbook: Handbook; reviewed: Set<string>; stateKey: string; reportDelayMs?: number; deposits?: DepositsClient }
 
@@ -35,14 +35,14 @@ const PAGE_SIZE = 5
 const encodeCursor = (offset: number) => Buffer.from(String(offset)).toString('base64url')
 const decodeCursor = (cursor: string) => Number(Buffer.from(cursor, 'base64url').toString())
 
-// The form book_bike shows the person. The person states the booking: the bike, the day and the rider's
+// The form book_bike shows the person. The person states the booking: the bike, the day and the customer's
 // name, which the shop compares with the agent's call. Never a password, a card number
 // or anything else secret: a form in elicitation's form mode passes through the client in the clear.
 const BookingForm = z.object({
   bike_id: z.string().describe('The bike you want to book, such as "M-3"'),
   day: z.string().describe('The day you want the bike, as YYYY-MM-DD'),
-  name: z.string().describe('The rider\'s name'),
-  height_cm: z.number().int().min(100).max(220).describe('The rider\'s height in centimeters'),
+  name: z.string().describe('The customer\'s name'),
+  height_cm: z.number().int().min(100).max(220).describe('The customer\'s height in centimeters'),
   accept_deposit: z.boolean().describe('I agree to the 120-dollar deposit, held on my card at pickup'),
 })
 
@@ -108,15 +108,15 @@ export function makeServer(shop: Shop): McpServer {
 
   server.registerTool('book_bike', {
     title: 'Book a bike',
-    description: 'Book one bike for one rider on one day. It writes the booking, so call it only when the person asked to book, with a bike_id that check_availability listed as free. The shop then asks the person for the rider\'s height and agreement to the deposit; if they decline, nothing is booked and you should not try again unless they ask.',
+    description: 'Book one bike for one customer on one day. It writes the booking, so call it only when the person asked to book, with a bike_id that check_availability listed as free. The shop then asks the person for the customer\'s height and agreement to the deposit; if they decline, nothing is booked and you should not try again unless they ask.',
     inputSchema: z.object({
       bike_id: z.string().describe('A bike id from check_availability, such as "M-3"'),
       day: Day,
-      name: z.string().min(1).describe('The rider\'s name'),
+      name: z.string().min(1).describe('The customer\'s name'),
     }),
     outputSchema: z.object({ booking_id: z.number(), bike_id: z.string(), day: z.string(), name: z.string(), height_cm: z.number() }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-    // A token without both scopes gets 403 insufficient_scope, and the challenge names both.
+    // An access token without both scopes gets 403 insufficient_scope, and the challenge names both.
     scopeChallenge: requireScopes(READ, WRITE),
   }, async (args, ctx) => {
     const { bike_id, day, name } = args
@@ -137,8 +137,8 @@ export function makeServer(shop: Shop): McpServer {
       return inputRequired({
         inputRequests: {
           booking: inputRequired.elicit({
-            // The message names no bike, day or rider: the person states the booking, and the shop compares.
-            message: 'Which booking do you want? State the bike, the day and the rider\'s name, with the rider\'s height and your agreement to the deposit.',
+            // The message names no bike, day or customer: the person states the booking, and the shop compares.
+            message: 'Which booking do you want? State the bike, the day and the customer\'s name, with the customer\'s height and your agreement to the deposit.',
             requestedSchema: BookingForm,
           }),
         },
@@ -146,7 +146,7 @@ export function makeServer(shop: Shop): McpServer {
       })
     }
 
-    // Second round: the SDK has checked the signature, the method and the expiry; the rest is ours.
+    // Second round: the SDK has checked the message authentication code, the method and the expiry; the rest is ours.
     const response = inputResponse(ctx.mcpReq.inputResponses, 'booking')
     if (response.kind === 'elicit' && response.action !== 'accept') {
       return failed(`The person chose ${response.action} on the booking form, so nothing was booked. Do not ask again unless they ask.`)
@@ -159,7 +159,7 @@ export function makeServer(shop: Shop): McpServer {
     }
     if (!answer.accept_deposit) return failed('The person did not agree to the deposit, so nothing was booked.')
     if (answer.height_cm < bike.min_height_cm || answer.height_cm > bike.max_height_cm) {
-      return failed(`${bike_id} fits riders ${bike.min_height_cm}-${bike.max_height_cm} cm, and the rider is ${answer.height_cm} cm; nothing was booked. Check availability for the size that fits.`)
+      return failed(`${bike_id} fits riders ${bike.min_height_cm}-${bike.max_height_cm} cm, and the customer is ${answer.height_cm} cm; nothing was booked. Check availability for the size that fits.`)
     }
     if (!useNonce(shop.db, state.nonce)) return failed('This booking form was already used; nothing more was booked.')
     if (isBooked(shop.db, bike_id, day)) return failed(`${bike_id} is already booked on ${day}; it was booked while the form was open.`)
@@ -256,10 +256,10 @@ export function makeServer(shop: Shop): McpServer {
   // A prompt: messages the person picks from the host's menu, which steer the model through the tools.
   server.registerPrompt('plan_a_rental', {
     title: 'Plan a rental',
-    description: 'Suggest a bike for a rider on a day, after reading the shop\'s rules and checking what is free',
+    description: 'Suggest a bike for a customer on a day, after reading the shop\'s rules and checking what is free',
     argsSchema: z.object({
       day: z.string().describe('The day, as YYYY-MM-DD'),
-      height: z.string().describe('The rider\'s height in centimetres'),
+      height: z.string().describe('The customer\'s height in centimetres'),
     }),
   }, ({ day, height }) => ({
     messages: [{
@@ -267,10 +267,10 @@ export function makeServer(shop: Shop): McpServer {
       content: {
         type: 'text' as const,
         text: [
-          `A rider ${height} cm tall wants to rent a bike on ${day}.`,
+          `A customer ${height} cm tall wants to rent a bike on ${day}.`,
           'First search the handbook for the rules on deposits, helmets and refunds.',
           `Then check availability on ${day} for the size that fits ${height} cm.`,
-          'Suggest one free bike, say what the rider pays as a deposit and what the refund rule is, and do not book anything.',
+          'Suggest one free bike, say what the customer pays as a deposit and what the refund rule is, and do not book anything.',
         ].join(' '),
       },
     }],

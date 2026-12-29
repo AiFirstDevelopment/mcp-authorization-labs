@@ -20,11 +20,11 @@ test('is listed as a tool that destroys data', async () => {
   const tool = result.tools.find((t: { name: string }) => t.name === 'cancel_booking')
   expect(tool?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true })
 })
-test('refuses a token without bookings:cancel, and names the scopes it needs', async () => {
+test('refuses an access token without bookings:cancel, and names the scopes it needs', async () => {
   const { call, id, names } = await booked()
   const r = await call('tools/call', cancel(id), await token({ scope: 'bookings:read bookings:write' }))
   expect(r.status).toBe(403)
-  expect(r.challenge).toContain('scope="bookings:read bookings:cancel"')
+  expect(r.challenge?.match(/scope="([^"]*)"/)?.[1].split(' ').sort()).toEqual(['bookings:cancel', 'bookings:read'])
   expect(names()).toContain('Sam')
 })
 test('cancels the user\'s own booking', async () => {

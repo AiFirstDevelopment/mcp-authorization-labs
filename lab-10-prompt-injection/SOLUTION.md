@@ -30,15 +30,15 @@ In `src/server.ts`:
  const decodeCursor = (cursor: string) => Number(Buffer.from(cursor, 'base64url').toString())
  
 -// The form book_bike shows the person: only what the call lacks. Never a password, a card number
-+// The form book_bike shows the person. The person states the booking: the bike, the day and the rider's
++// The form book_bike shows the person. The person states the booking: the bike, the day and the customer's
 +// name, which the shop compares with the agent's call. Never a password, a card number
  // or anything else secret: a form in elicitation's form mode passes through the client in the clear.
 -// TODO
  const BookingForm = z.object({
 +  bike_id: z.string().describe('The bike you want to book, such as "M-3"'),
 +  day: z.string().describe('The day you want the bike, as YYYY-MM-DD'),
-+  name: z.string().describe('The rider\'s name'),
-   height_cm: z.number().int().min(100).max(220).describe('The rider\'s height in centimeters'),
++  name: z.string().describe('The customer\'s name'),
+   height_cm: z.number().int().min(100).max(220).describe('The customer\'s height in centimeters'),
    accept_deposit: z.boolean().describe('I agree to the 120-dollar deposit, held on my card at pickup'),
 @@ -47,5 +50,6 @@
  
@@ -58,9 +58,9 @@ In `src/server.ts`:
 @@ -134,5 +138,6 @@
          inputRequests: {
            booking: inputRequired.elicit({
--            message: `Book ${bike_id} (a ${bike.size} bike) on ${day} for ${name}? The shop needs the rider's height and agreement to the deposit.`,
-+            // The message names no bike, day or rider: the person states the booking, and the shop compares.
-+            message: 'Which booking do you want? State the bike, the day and the rider\'s name, with the rider\'s height and your agreement to the deposit.',
+-            message: `Book ${bike_id} (a ${bike.size} bike) on ${day} for ${name}? The shop needs the customer's height and agreement to the deposit.`,
++            // The message names no bike, day or customer: the person states the booking, and the shop compares.
++            message: 'Which booking do you want? State the bike, the day and the customer\'s name, with the customer\'s height and your agreement to the deposit.',
              requestedSchema: BookingForm,
            }),
 @@ -150,5 +155,7 @@
@@ -90,6 +90,6 @@ In `src/server.ts`:
 
 `onlyReviewed` runs once for each MCP server that `makeServer` makes, and `search_handbook` and the `handbook://` resources read the result. The planted paragraph's hash is missing from `docs/reviewed.json`, so the shop returns `WITHHELD` in the paragraph's place. The shop also returns `WITHHELD` for a false rule written as shop policy, because `onlyReviewed` checks only whether a paragraph's hash is on the list.
 
-The form now holds nothing from the agent's call, so rider cannot accept the agent's choice by mistake. Rider's answers state M-3, 2027-03-06 and Sam. For the agent's call for Mallory, `answer.bike_id` and `answer.name` differ from the arguments, and `book_bike` returns an error before `useNonce` and `book` run. For the agent's call for Sam, all three pairs match, and the shop writes the booking.
+The form now holds nothing from the agent's call, so the rider cannot accept the agent's choice by mistake. The rider's answers state M-3, 2027-03-06 and Sam. For the agent's call for Mallory, `answer.bike_id` and `answer.name` differ from the arguments, and `book_bike` returns an error before `useNonce` and `book` run. For the agent's call for Sam, all three pairs match, and the shop writes the booking.
 
 The README's section "What each defense leaves open" lists what each defense does not stop.

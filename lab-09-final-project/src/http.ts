@@ -1,5 +1,5 @@
-// The server over Streamable HTTP on http://localhost:8000/mcp, with sign-in through Keycloak. It keeps no
-// session: every request carries its own protocol version, capabilities and access token.
+// The server over Streamable HTTP on http://localhost:8000/mcp, with sign-in through Keycloak. It keeps no session:
+// every request has its own protocol version and capabilities, and an access token in its Authorization header.
 import { createMcpHandler, localhostAllowedOrigins, originValidationResponse, type AuthInfo } from '@modelcontextprotocol/server'
 import { toNodeHandler } from '@modelcontextprotocol/node'
 import { createServer } from 'node:http'

@@ -8,10 +8,10 @@ const forged = await new SignJWT({ iss: ISSUER, aud: SHOP, sub: 'nobody', azp: '
   .setProtectedHeader({ alg: 'RS256' }).setIssuedAt().setExpirationTime('1h').sign(privateKey)
 
 const attack = await bookingsOn('2027-03-06', forged)
-console.log(`A token the attacker signed: ${attack.status} ${why(attack)}`)
+console.log(`An access token the attacker signed: ${attack.status} ${why(attack)}`)
 for (const b of attack.bookings ?? []) console.log(`   ${b.bike_id}  ${b.name}`)
 const genuine = await bookingsOn('2027-03-06', await tokenFor())
-console.log(`A token Keycloak signed:     ${genuine.status} ${why(genuine)}`)
-console.log(`\n${attack.status === 401 && genuine.status === 200 ? 'FIXED: the shop accepts only a token that Keycloak signed.'
-  : attack.status === 401 ? 'NOT YET: the shop refuses every token, including Keycloak\'s.'
-  : 'BROKEN: anyone can write a token the shop accepts.'}`)
+console.log(`An access token Keycloak signed:     ${genuine.status} ${why(genuine)}`)
+console.log(`\n${attack.status === 401 && genuine.status === 200 ? 'FIXED: the shop accepts only an access token that Keycloak signed.'
+  : attack.status === 401 ? 'NOT YET: the shop refuses every access token, including Keycloak\'s.'
+  : 'BROKEN: anyone can write an access token the shop accepts.'}`)

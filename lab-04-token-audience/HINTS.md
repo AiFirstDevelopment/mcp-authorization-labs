@@ -7,7 +7,7 @@
 
 <details><summary>Hint 2: the two members</summary>
 
-The verifier reports the service in `AuthInfo.resource`, a `URL` object. `requireBearerAuth` compares that value with the option `expectedResource`, and refuses an access token whose `resource` is different or missing. Without the option, `requireBearerAuth` compares nothing.
+`jwtVerifier` reports the service in `AuthInfo.resource`, a `URL` object. `requireBearerAuth` compares that value with the option `expectedResource`, and refuses an access token whose `resource` is different or missing. Without the option, `requireBearerAuth` compares nothing.
 </details>
 
 <details><summary>Hint 3: the values</summary>

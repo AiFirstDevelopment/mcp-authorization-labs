@@ -4,7 +4,7 @@ The shop now accepts only access tokens that Keycloak signed. Keycloak signs acc
 
 ## The idea
 
-Ride Reviews is a second MCP server, where customers review bikes. Ride Reviews uses the same Keycloak as the shop. When a user signs in to Ride Reviews, the user's client sends Ride Reviews an access token. Ride Reviews then holds an access token that Keycloak signed for that user.
+Ride Reviews is a second MCP server, where customers review bikes. Ride Reviews uses the same Keycloak as the shop. When a user signs in at Keycloak to use Ride Reviews, the user's client sends the access token to Ride Reviews in the `Authorization` header. Ride Reviews then holds an access token that Keycloak signed for that user.
 
 Keycloak's access tokens are **bearer tokens**: any program that holds a bearer token can use the token [\[1\]](https://www.rfc-editor.org/rfc/rfc6750#section-1.2). Ride Reviews can send the user's access token to the shop.
 
@@ -66,7 +66,7 @@ Any other access token gets a 401.
 Run the attack again.
 
 - `BROKEN` means that the shop still accepts the access token from Ride Reviews.
-- `NOT YET` means that the shop also refuses access tokens issued for the shop. Compare the value your code reads with the `aud` claim in the output.
+- `NOT YET` means that the shop also refuses access tokens issued for the shop, or that the shop gives Ride Reviews no names and answers with a status other than 401. The last line says which. When the shop refuses its own access tokens, compare the value your code reads with the `aud` claim in the output.
 - `FIXED` means that the shop refuses the access token from Ride Reviews and accepts an access token for the shop.
 
 Then run the tests and the type check:

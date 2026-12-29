@@ -2,7 +2,7 @@
 
 <details><summary>Hint 1: the request</summary>
 
-The request has the same form as the token request in lab 2: a `POST` whose body is a `URLSearchParams` object. The user's access token is the `subject_token`. RFC 8693 gives each kind of token a name, and the exchange must say which kind the `subject_token` is.
+The request has the same format as the token request in lab 2: a `POST` whose body is a `URLSearchParams` object. The user's access token is the `subject_token`. RFC 8693 gives each type of token a name, and the exchange must say which type the `subject_token` is.
 </details>
 
 <details><summary>Hint 2: the parameters</summary>

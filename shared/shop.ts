@@ -38,6 +38,13 @@ export async function callShop(method: string, params: Record<string, unknown> =
   process.exit(2)
 }
 
+// After discover fails: the program to start, when a connection failed. Any other error gets no hint.
+export async function whatToStart(e: Error): Promise<string> {
+  if (e.message !== 'fetch failed') return ''
+  const shopAnswers = await fetch(SHOP).then(() => true, () => false)
+  return shopAnswers ? '\nIs Keycloak running (npm run keycloak:up)?' : '\nIs the shop running (npm start)?'
+}
+
 export const why = (r: Reply) => r.challenge?.match(/error_description="((?:[^"\\]|\\.)*)"/)?.[1].replace(/\\(.)/g, '$1') ?? r.error?.message ?? ''
 
 export async function bookingsOn(day: string, token?: string) {

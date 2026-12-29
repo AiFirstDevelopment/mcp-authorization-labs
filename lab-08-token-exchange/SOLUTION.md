@@ -4,10 +4,10 @@ In `src/deposits.ts`:
 
 ```diff
 @@ -1,4 +1,4 @@
--// The shop's client for the deposits service, a separate API with its own audience. It accepts only a token
--// that was issued for the deposits service.
+-// The shop's client for the deposits service, a separate API with its own audience. It accepts only an access
+-// token that was issued for the deposits service.
 +// The shop's client for the deposits service, a separate API with its own audience. The shop never sends the
-+// user's token there. It exchanges that token at Keycloak (RFC 8693) for one issued for the deposits service.
++// user's access token there. It exchanges that access token at Keycloak (RFC 8693) for one issued for the deposits service.
  import { ISSUER } from './auth.ts'
  
 @@ -9,10 +9,22 @@

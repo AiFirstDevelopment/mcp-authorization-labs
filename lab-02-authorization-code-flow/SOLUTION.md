@@ -3,7 +3,7 @@
 In `client/oauth.ts`:
 
 ```diff
-@@ -20,7 +20,5 @@
+@@ -22,7 +22,5 @@
  
  // PKCE's S256 method: the SHA-256 hash of the code verifier, in base64url.
 -export const challengeOf = (codeVerifier: string): string => {
@@ -12,7 +12,7 @@ In `client/oauth.ts`:
 +export const challengeOf = (codeVerifier: string) => createHash('sha256').update(codeVerifier).digest('base64url')
  
  export type SignIn = { resource: string; scope: string; codeVerifier: string; state: string }
-@@ -28,5 +26,14 @@
+@@ -30,5 +28,14 @@
  export function authorizationUrl(server: ServerMetadata, signIn: SignIn): URL {
    const url = new URL(server.authorization_endpoint)
 -  // TODO 2: add the eight query parameters of the authorization request.
@@ -28,7 +28,7 @@ In `client/oauth.ts`:
 +  }).toString()
    return url
  }
-@@ -40,4 +47,16 @@
+@@ -42,4 +49,16 @@
  
  export async function exchangeCode(server: ServerMetadata, code: string, signIn: SignIn, send: typeof fetch = fetch): Promise<string> {
 -  throw new Error('TODO 3: exchange the authorization code for an access token')

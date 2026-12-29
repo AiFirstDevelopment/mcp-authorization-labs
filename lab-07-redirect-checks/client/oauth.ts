@@ -13,7 +13,9 @@ export async function discover(resource: string, send: typeof fetch = fetch): Pr
   const metadataUrl = refused.headers.get('www-authenticate')?.match(/resource_metadata="([^"]*)"/)?.[1]
   if (!metadataUrl) throw new Error(`${resource} did not say where to sign in`)
   const { authorization_servers: [issuer] } = (await (await send(metadataUrl)).json()) as { authorization_servers: string[] }
-  return (await (await send(`${issuer}/.well-known/oauth-authorization-server`)).json()) as ServerMetadata
+  const server = (await (await send(`${issuer}/.well-known/oauth-authorization-server`)).json()) as ServerMetadata
+  if (server.issuer !== issuer) throw new Error(`the authorization server metadata of ${issuer} names ${server.issuer ? `a different issuer: ${server.issuer}` : 'no issuer'}`)
+  return server
 }
 
 export const randomValue = () => randomBytes(32).toString('base64url')

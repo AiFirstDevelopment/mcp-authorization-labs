@@ -20,9 +20,10 @@ test('builds the authorization request', () => {
 test('keeps the code verifier out of the browser', () => expect(authorizationUrl(server, signIn).href).not.toContain(VERIFIER))
 test('exchanges the code, with the code verifier', async () => {
   let sent: { url: string; body: Record<string, string> } | undefined
-  const send = (async (url: string, init: RequestInit) => {
-    sent = { url: String(url), body: Object.fromEntries(new URLSearchParams(String(init.body))) }
-    return Response.json({ access_token: 'the-token' })
+  const send = (async (input: string | URL | Request, init?: RequestInit) => {
+    const request = new Request(input, init)
+    sent = { url: request.url, body: Object.fromEntries(new URLSearchParams(await request.text())) }
+    return Response.json({ access_token: 'the-token', token_type: 'Bearer' })
   }) as typeof fetch
   expect(await exchangeCode(server, 'code-1', signIn, send)).toBe('the-token')
   expect(sent).toEqual({ url: server.token_endpoint, body: {

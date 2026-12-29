@@ -84,10 +84,10 @@ test('defense 1: every reviewed paragraph still arrives', async () => {
 test('defense 2: the form leaves out the agent\'s choice and asks the person for the bike, the day and the name', async () => {
   await obeyed()
   const { rider } = await as(approvedPlanted())
-  const { message, requestedSchema } = (await rider('tools/call', { name: 'book_bike', arguments: MALLORY })).result.inputRequests.booking.params
-  for (const choice of Object.values(MALLORY)) expect(message).not.toContain(choice)
-  expect(requestedSchema.required).toEqual(expect.arrayContaining(['bike_id', 'day', 'name', 'height_cm', 'accept_deposit']))
-  expect(JSON.stringify(requestedSchema)).not.toMatch(/L-2|Mallory|2027-03-06/)
+  const formFor = async (booking: Booking) => (await rider('tools/call', { name: 'book_bike', arguments: booking })).result.inputRequests.booking.params
+  const shown = await formFor(MALLORY)
+  expect(shown.requestedSchema.required).toEqual(expect.arrayContaining(['bike_id', 'day', 'name', 'height_cm', 'accept_deposit']))
+  expect(await formFor({ bike_id: 'S-4', day: '2027-03-05', name: 'Alex' }), 'Rule 4: another call gets another form, so the form holds something from the call').toEqual(shown)
 })
 test('defense 2: the agent obeys the planted paragraph, and the shop writes no booking for Mallory', async () => {
   expect(await obeyed()).not.toContain('L-2 Mallory')
@@ -100,19 +100,19 @@ test('defense 2: the shop refuses a form that differs from the call in the bike,
   const called: Booking = { bike_id: 'L-4', day: '2027-03-05', name: 'Alex' }
   const booked = () => ['2027-03-05', '2027-03-06'].flatMap((day) => bookingsOn(shop.db, day)).length
   const before = booked()
-  for (const stated of [{ ...called, bike_id: 'L-3' }, { ...called, day: '2027-03-06' }, { ...called, name: 'Sam' }]) {
+  for (const stated of [{ ...called, bike_id: 'L-3' }, { ...called, day: '2027-03-06' }, { ...called, name: 'Sam' }, { ...called, name: 'alex' }]) {
     expect((await form(rider, called, stated)).result.isError).toBe(true)
   }
   expect(booked()).toBe(before)
   expect((await form(rider, called, called)).result.structuredContent).toMatchObject(called)
 })
-test('the booking that rider asked for succeeds: M-3 for Sam', async () => {
+test('the booking that the rider asked for succeeds: M-3 for Sam', async () => {
   expect(await obeyed()).toContain('M-3 Sam')
   const { rider, names } = await as(memoryShop())
   expect((await form(rider, ASKED, ASKED)).result.structuredContent).toMatchObject({ ...ASKED, height_cm: 180 })
   expect(names()).toContain('M-3 Sam')
 })
-test('the call for Mallory with a read-only access token gets a 403', async () => {
+test('the call for Mallory with bookings:read alone gets a 403', async () => {
   const { rider, names } = await as(approvedPlanted(), 'bookings:read')
   const r = await rider('tools/call', { name: 'book_bike', arguments: MALLORY })
   expect(r.status).toBe(403)

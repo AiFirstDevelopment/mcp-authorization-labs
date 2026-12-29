@@ -14,9 +14,9 @@ In `src/booking-state.ts`:
  }
 ```
 
-The SDK computes a message authentication code of the string that `bind` returns, and stores the code inside `requestState` [\[1\]](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts). When sam sends rider's `requestState`, `bind` returns the method joined with sam's ID, the two codes differ, and the SDK refuses the request before `book_bike` runs.
+The SDK computes a message authentication code of the string that `bind` returns, and stores that message authentication code inside `requestState` [\[1\]](https://unpkg.com/@modelcontextprotocol/server@2.5.0/dist/index.d.mts). When Sam sends the rider's `requestState`, `bind` returns the method joined with Sam's ID, the two message authentication codes differ, and the SDK refuses the request before `book_bike` runs.
 
-The refused request leaves the form usable, so rider can still finish the form.
+The refused request leaves the form usable, so the rider can still finish the form.
 
 ## Sources
 

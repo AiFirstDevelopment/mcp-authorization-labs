@@ -1,5 +1,5 @@
-// The deposits service on http://localhost:8001/deposits: a plain HTTP API, not an MCP server. It accepts only a
-// token that Keycloak issued for this service with the scope deposits:read, and answers for that token's user.
+// The deposits service on http://localhost:8001/deposits: a plain HTTP API, not an MCP server. It accepts only an
+// access token that Keycloak issued for this service with the scope deposits:read, and answers for that access token's user.
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose'
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'

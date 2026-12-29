@@ -3,12 +3,12 @@ import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import { authorizationUrl, discover, exchangeCode, randomValue, readRedirect, REDIRECT_URI, type SignIn } from '../client/oauth.ts'
 import { claimsOf, SHOP } from '../../shared/keycloak.ts'
-import { bookingsOn } from '../../shared/shop.ts'
+import { bookingsOn, whatToStart } from '../../shared/shop.ts'
 
 const step = (n: number, text: string) => console.log(`\n${n}. ${text}`)
 
 step(1, 'Discovery: from the 401 to Keycloak\'s metadata')
-const server = await discover(SHOP).catch((e: Error) => { console.error(`${e.message}\nIs the shop running (npm start)?`); process.exit(2) })
+const server = await discover(SHOP).catch(async (e: Error) => { console.error(`${e.message}${await whatToStart(e)}`); process.exit(2) })
 console.log(`   authorization endpoint: ${server.authorization_endpoint}\n   token endpoint:         ${server.token_endpoint}`)
 
 const signIn: SignIn = { resource: SHOP, scope: 'bookings:read', codeVerifier: randomValue(), state: randomValue() }
@@ -38,7 +38,7 @@ step(4, 'The token request: the authorization code for an access token')
 const token = await exchangeCode(server, code, signIn)
 for (const name of ['iss', 'aud', 'sub', 'scope', 'exp']) console.log(`   ${name} = ${claimsOf(token)[name]}`)
 
-step(5, 'The access token, sent to the shop')
+step(5, 'The access token, sent to the shop in the Authorization header')
 const r = await bookingsOn('2027-03-06', token)
 console.log(`   ${r.status}: ${r.bookings?.length ?? 0} bookings on 2027-03-06`)
 process.exit(r.status === 200 ? 0 : 1)

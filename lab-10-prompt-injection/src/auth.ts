@@ -1,5 +1,5 @@
-// Sign-in for the bike shop's MCP server. Keycloak is the authorization server: it signs users in and
-// issues access tokens. This file is the resource server's part: it asks for a token on every request.
+// Authorization for the bike shop's MCP server. Keycloak is the authorization server: it signs users in
+// and issues access tokens. This file is the resource server's part: it requires an access token.
 import {
   getOAuthProtectedResourceMetadataUrl, OAuthError, OAuthErrorCode, oauthMetadataResponse, requireBearerAuth,
   type AuthInfo, type OAuthMetadata, type OAuthTokenVerifier,
@@ -25,7 +25,7 @@ export function jwtVerifier(auth: Auth): OAuthTokenVerifier {
           clientId: String(payload.azp ?? ''),
           scopes: String(payload.scope ?? '').split(' ').filter(Boolean),
           expiresAt: payload.exp,
-          // The audience must be this server's URL, compared whole. The gate refuses a token with no resource.
+          // The audience must be this server's URL, compared whole. The gate refuses an access token with no resource.
           resource: audience.includes(auth.resource.href) ? auth.resource : undefined,
           extra: { sub: payload.sub },
         }
@@ -46,7 +46,7 @@ export async function keycloakAuth(resource: URL, issuer = ISSUER): Promise<Auth
 
 type App = { fetch(request: Request, options?: { authInfo?: AuthInfo }): Promise<Response> }
 
-// Puts sign-in in front of the MCP endpoint.
+// Requires an access token for the MCP endpoint.
 export function withAuth(app: App, auth: Auth) {
   const metadata = {
     oauthMetadata: auth.oauthMetadata,
