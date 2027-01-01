@@ -15,7 +15,7 @@ A user can book a bike and cannot cancel the booking. In this lab you add `cance
 ## What you have
 
 - Each booking has an `owner` column, which holds the `sub` claim of the access token on the request that made the booking. `book` in `src/shop.ts` writes the column.
-- Keycloak already grants the scope `bookings:cancel` to a client that asks.
+- Keycloak already lists `bookings:cancel` among the scopes that the client may ask for.
 - `book_bike` in `src/server.ts` is a complete example of a tool with scopes, annotations and an error message.
 
 ## See what is missing

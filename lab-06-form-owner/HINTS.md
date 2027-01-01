@@ -12,7 +12,7 @@ The value of `sub` is unique for each user of one issuer [\[2\]](https://www.rfc
 
 <details><summary>Hint 3: two values in one string</summary>
 
-`bind` can read the user as `ctx.http?.authInfo?.extra?.sub`. Return one string that holds the method and the user, joined with a character that appears in neither, such as `\0`.
+`bind` returns one string, and the string must hold two values. Put a separator between the values, a character that appears in neither, so that two different pairs never give the same string.
 </details>
 
 ## Sources
