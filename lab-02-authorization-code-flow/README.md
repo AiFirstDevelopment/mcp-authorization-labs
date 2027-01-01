@@ -28,7 +28,7 @@ sequenceDiagram
     participant B as Browser
     participant K as Keycloak
     C->>B: 1. Open the authorization URL
-    B->>K: 2. The user signs in
+    B->>K: 2. The user signs in and approves the access
     K-->>B: 3. Redirect with an authorization code
     B->>C: 4. The redirect arrives on 127.0.0.1
     C->>K: 5. Send the code and the code verifier
@@ -75,7 +75,7 @@ In a second terminal, sign in:
 npm run signin
 ```
 
-Your browser opens Keycloak's sign-in page. The user name is `rider`, and the password is on the `KEYCLOAK_TEST_PASSWORD` line of `.env` in the repository's top folder. To print the address instead of opening the browser, run:
+Your browser opens Keycloak's sign-in page. The user name is `rider`, and the password is on the `KEYCLOAK_TEST_PASSWORD` line of `.env` in the repository's top folder. After the password, Keycloak asks whether you give the MCP client access to see the shop's bikes, bookings and handbook. Choose **Yes**. Keycloak remembers the answer, so it asks once for each scope. To print the address instead of opening the browser, run:
 
 ```bash
 BROWSER=none npm run signin

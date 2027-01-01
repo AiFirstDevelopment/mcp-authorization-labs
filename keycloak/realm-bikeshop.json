@@ -140,8 +140,9 @@
   "clients": [
     {
       "clientId": "bikeshop-host",
-      "name": "A pre-registered client",
+      "name": "MCP client",
       "publicClient": true,
+      "consentRequired": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
