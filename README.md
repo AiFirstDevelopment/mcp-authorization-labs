@@ -67,7 +67,7 @@ Keycloak is ready when the command prints `the users rider and sam are ready`. K
 
 The two commands do different jobs:
 
-- `npm run attack` shows you the problem. It does what an attacker would do to the running shop, and prints what the attacker got.
+- `npm run attack` shows you the problem. In most labs, it does what an attacker would do to the running shop, and prints what the attacker got.
 - `npm test` checks that your fix is broad enough. The attack tries only the most obvious cases, and the tests try the less obvious cases too. The tests also check that real customers can still get in.
 
 Lab 2 has no attack script, and lab 9's attack starts at `NOT YET`.
