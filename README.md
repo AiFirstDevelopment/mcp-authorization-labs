@@ -63,7 +63,12 @@ Keycloak is ready when the command prints `the users rider and sam are ready`. K
 2. Open the same folder in a second terminal and run `npm run attack`. The last line says `BROKEN`, which means that the attack succeeded.
 3. Find the cause, and change the code until the lab's rules hold. The shop restarts each time you save a file in `src`.
 4. Run `npm run attack` again until the last line says `FIXED`. In lab 9, the last line is `DONE`. `NOT YET` means that the attack fails and that something else is still missing.
-5. Run `npm test`. You're done when the last line says `FIXED` (`DONE` in lab 9) and `npm test` passes. In most labs, the attack script tries one attack. The tests also try similar attacks, so they fail if your fix stops only the first one. Then `npm run typecheck` confirms that the code has no type errors.
+5. Run `npm test`. You're done when the last line of the attack says `FIXED` (`DONE` in lab 9) and `npm test` passes. Then `npm run typecheck` confirms that the code has no type errors.
+
+The two commands do different jobs:
+
+- `npm run attack` shows you the problem. It does what an attacker would do to the running shop, and prints what the attacker got.
+- `npm test` checks that your fix is broad enough. The attack tries only the most obvious cases, and the tests try the less obvious cases too. The tests also check that real customers can still get in.
 
 Lab 2 has no attack script, and lab 9's attack starts at `NOT YET`.
 
